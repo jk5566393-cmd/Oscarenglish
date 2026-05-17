@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英文學習網站</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+      background: #f4f7fb;
+      color: #222;
+    }
+    header {
+      background: linear-gradient(135deg, #3366cc, #5c8df6);
+      color: white;
+      padding: 22px 18px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: 28px; }
+    header p { margin: 0; opacity: .95; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    nav button {
+      border: 0;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #e8eefc;
+      color: #2753aa;
+      cursor: pointer;
+      font-weight: bold;
+      transition: .2s;
+    }
+    nav button.active, nav button:hover {
+      background: #3366cc;
+      color: white;
+    }
+    main {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    section {
+      display: none;
+      background: white;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(30,60,120,.08);
+    }
+    section.active { display: block; }
+    h2 { margin-top: 0; color: #244a9b; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    label { font-weight: bold; color: #333; }
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #ccd6ee;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: #3366cc;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 4px 4px 4px 0;
+    }
+    .btn.secondary { background: #607d9e; }
+    .btn.danger { background: #d94d4d; }
+    .btn.green { background: #2e9b63; }
+    .btn.orange { background: #ef8b2c; }
+    .hint {
+      color: #667;
+      background: #f7f9ff;
+      border-left: 4px solid #6f94ee;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 12px 0;
+      line-height: 1.6;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .card {
+      border: 1px solid #e2e8f6;
+      border-radius: 14px;
+      padding: 14px;
+      background: #fbfcff;
+    }
+    .word-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: #1f4ea3;
+      margin-bottom: 6px;
+    }
+    .meaning {
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .tag {
+      display: inline-block;
+      background: #edf3ff;
+      color: #3366cc;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin: 4px 4px 8px 0;
+    }
+    .quiz-box {
+      border: 1px solid #dbe5fa;
+      border-radius: 16px;
+      padding: 18px;
+      background: #fbfdff;
+      margin-top: 16px;
+    }
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: white;
+      border: 1px solid #ccd6ee;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 8px 0;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .option:hover { background: #eef4ff; }
+    .option.correct { background: #dff7e8; border-color: #2e9b63; }
+    .option.wrong { background: #ffe4e4; border-color: #d94d4d; }
+    .result { font-weight: bold; margin-top: 12px; }
+    .empty {
+      text-align: center;
+      color: #777;
+      padding: 24px;
+      border: 1px dashed #ccd6ee;
+      border-radius: 14px;
+      background: #fbfcff;
+    }
+    @media (min-width: 720px) {
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>英文學習網站</h1>
+    <p>建立詞彙、管理單字、每日測驗與練習清單</p>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showPage('create', this)">1. 建立詞彙</button>
+    <button onclick="showPage('mywords', this)">2. 我的詞彙</button>
+    <button onclick="showPage('quiz', this)">3. 每日測驗</button>
+    <button onclick="showPage('practice', this)">4. 練習清單</button>
+  </nav>
+
+  <main>
+    <section id="create" class="active">
+      <h2>建立詞彙</h2>
+      <div class="hint">
+        輸入英文單字後，系統會自動嘗試抓取 Google 翻譯的中文語意並填入欄位；你也可以自行修改或新增多個語意。若自動翻譯失敗，可按「Google 翻譯」手動開啟翻譯頁面。
+      </div>
+      <div class="two-col">
+        <div class="form-row">
+          <label for="wordInput">英文單字</label>
+          <input id="wordInput" placeholder="例如：apple" oninput="autoTranslateWord()" />
+        </div>
+        <div class="form-row">
+          <label for="meaningInput">中文語意 / 解釋</label>
+          <input id="meaningInput" placeholder="例如：蘋果；蘋果樹" />
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="noteInput">補充說明，可不填</label>
+        <textarea id="noteInput" placeholder="例如：I eat an apple every day."></textarea>
+      </div>
+      <button class="btn secondary" onclick="speakWordFromInput()">播放英文發音</button>
+      <button class="btn orange" onclick="translateWordNow()">自動抓取中文翻譯</button>
+      <button class="btn orange" onclick="openGoogleTranslate()">Google 翻譯</button>
+      <button class="btn" onclick="saveWord()">儲存到我的詞彙</button>
+      <button class="btn green" onclick="saveWord(true)">儲存並加入練習清單</button>
+      <div id="createMsg" class="result"></div>
+    </section>
+
+    <section id="mywords">
+      <h2>我的詞彙</h2>
+      <input id="searchInput" placeholder="搜尋英文單字或中文語意" oninput="renderWords()" />
+      <div id="wordList" class="cards"></div>
+    </section>
+
+    <section id="quiz">
+      <h2>每日測驗</h2>
+      <div class="two-col">
+        <div class="form-row">
+          <label for="quizCount">測驗題數</label>
+          <input id="quizCount" type="number" min="1" value="5" />
+        </div>
+        <div class="form-row">
+          <label for="quizSource">測驗來源</label>
+          <select id="quizSource">
+            <option value="words">我的詞彙</option>
+            <option value="practice">練習清單</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="quizSound">發音設定</label>
+        <select id="quizSound">
+          <option value="auto">出題時自動播放英文發音</option>
+          <option value="manual">手動播放英文發音</option>
+          <option value="off">不播放發音</option>
+        </select>
+      </div>
+      <button class="btn" onclick="startQuiz()">開始測驗</button>
+      <div id="quizArea"></div>
+    </section>
+
+    <section id="practice">
+      <h2>練習清單</h2>
+      <div class="hint">可從「建立詞彙」或「每日測驗」加入，也可以在「我的詞彙」中加入。</div>
+      <div id="practiceList" class="cards"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_WORDS = 'english_learning_words_v1';
+    const STORAGE_PRACTICE = 'english_learning_practice_v1';
+    let quizQuestions = [];
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let answered = false;
+    let translateTimer = null;
+
+    function getWords() {
+      return JSON.parse(localStorage.getItem(STORAGE_WORDS) || '[]');
+    }
+
+    function setWords(words) {
+      localStorage.setItem(STORAGE_WORDS, JSON.stringify(words));
+    }
+
+    function getPracticeIds() {
+      return JSON.parse(localStorage.getItem(STORAGE_PRACTICE) || '[]');
+    }
+
+    function setPracticeIds(ids) {
+      localStorage.setItem(STORAGE_PRACTICE, JSON.stringify(ids));
+    }
+
+    function showPage(id, btn) {
+      document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderWords();
+      renderPractice();
+    }
+
+    function speak(text) {
+      if (!text) return;
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.9;
+      speechSynthesis.speak(utterance);
+    }
+
+    function speakWordFromInput() {
+      const word = document.getElementById('wordInput').value.trim();
+      speak(word);
+    }
+
+    async function translateWordNow() {
+      const word = document.getElementById('wordInput').value.trim();
+      const meaningInput = document.getElementById('meaningInput');
+      if (!word) {
+        showMsg('createMsg', '請先輸入英文單字。', 'red');
+        return;
+      }
+
+      showMsg('createMsg', '正在自動抓取中文翻譯...', '#3366cc');
+      try {
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&q=' + encodeURIComponent(word);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('translate failed');
+        const data = await response.json();
+        const translated = data?.[0]?.map(part => part?.[0]).join('').trim();
+        if (!translated) throw new Error('no translation');
+        meaningInput.value = translated;
+        showMsg('createMsg', '已自動填入中文翻譯，可再自行修改或新增語意。', 'green');
+      } catch (error) {
+        showMsg('createMsg', '自動翻譯失敗，請按「Google 翻譯」手動查詢。', 'red');
+      }
+    }
+
+    function autoTranslateWord() {
+      clearTimeout(translateTimer);
+      translateTimer = setTimeout(() => {
+        const word = document.getElementById('wordInput').value.trim();
+        if (word.length >= 2) translateWordNow();
+      }, 900);
+    }
+
+    function openGoogleTranslate() {
+      const word = document.getElementById('wordInput').value.trim();
+      if (!word) {
+        showMsg('createMsg', '請先輸入英文單字。', 'red');
+        return;
+      }
+      const url = 'https://translate.google.com/?sl=en&tl=zh-TW&text=' + encodeURIComponent(word) + '&op=translate';
+      window.open(url, '_blank');
+    }
+
+    function saveWord(addPractice = false) {
+      const word = document.getElementById('wordInput').value.trim();
+      const meaning = document.getElementById('meaningInput').value.trim();
+      const note = document.getElementById('noteInput').value.trim();
+      if (!word || !meaning) {
+        showMsg('createMsg', '請輸入英文單字與中文語意。', 'red');
+        return;
+      }
+
+      const words = getWords();
+      const lower = word.toLowerCase();
+      let existing = words.find(item => item.word.toLowerCase() === lower);
+
+      if (existing) {
+        const meanings = new Set(existing.meanings || []);
+        meaning.split(/[；;、,，\n]/).map(x => x.trim()).filter(Boolean).forEach(x => meanings.add(x));
+        existing.meanings = Array.from(meanings);
+        if (note) existing.note = note;
+        existing.updatedAt = new Date().toISOString();
+      } else {
+        existing = {
+          id: Date.now().toString(),
+          word,
+          meanings: meaning.split(/[；;、,，\n]/).map(x => x.trim()).filter(Boolean),
+          note,
+          createdAt: new Date().toISOString()
+        };
+        words.push(existing);
+      }
+
+      setWords(words);
+      if (addPractice) addToPractice(existing.id, false);
+
+      document.getElementById('wordInput').value = '';
+      document.getElementById('meaningInput').value = '';
+      document.getElementById('noteInput').value = '';
+      showMsg('createMsg', addPractice ? '已儲存，並加入練習清單。' : '已儲存到我的詞彙。', 'green');
+      renderWords();
+      renderPractice();
+    }
+
+    function showMsg(id, text, color) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.style.color = color;
+    }
+
+    function renderWords() {
+      const box = document.getElementById('wordList');
+      if (!box) return;
+      const keyword = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const words = getWords().filter(item => {
+        const meaningText = (item.meanings || []).join(' ');
+        return item.word.toLowerCase().includes(keyword) || meaningText.toLowerCase().includes(keyword);
+      });
+
+      if (!words.length) {
+        box.innerHTML = '<div class="empty">目前沒有詞彙，請先到「建立詞彙」新增。</div>';
+        return;
+      }
+
+      box.innerHTML = words.map(item => wordCard(item, false)).join('');
+    }
+
+    function wordCard(item, isPractice) {
+      const meanings = (item.meanings || []).map(m => `<span class="tag">${escapeHtml(m)}</span>`).join('');
+      return `
+        <div class="card">
+          <div class="word-title">${escapeHtml(item.word)}</div>
+          <div>${meanings}</div>
+          ${item.note ? `<div class="meaning">${escapeHtml(item.note)}</div>` : ''}
+          <button class="btn secondary" onclick="speak('${escapeJs(item.word)}')">發音</button>
+          ${isPractice
+            ? `<button class="btn danger" onclick="removeFromPractice('${item.id}')">從練習清單移除</button>`
+            : `<button class="btn green" onclick="addToPractice('${item.id}')">加入練習清單</button>
+               <button class="btn danger" onclick="deleteWord('${item.id}')">刪除</button>`}
+        </div>
+      `;
+    }
+
+    function deleteWord(id) {
+      if (!confirm('確定要刪除這個單字嗎？')) return;
+      setWords(getWords().filter(item => item.id !== id));
+      setPracticeIds(getPracticeIds().filter(pid => pid !== id));
+      renderWords();
+      renderPractice();
+    }
+
+    function addToPractice(id, showAlert = true) {
+      const ids = getPracticeIds();
+      if (!ids.includes(id)) ids.push(id);
+      setPracticeIds(ids);
+      renderPractice();
+      if (showAlert) alert('已加入練習清單。');
+    }
+
+    function removeFromPractice(id) {
+      setPracticeIds(getPracticeIds().filter(pid => pid !== id));
+      renderPractice();
+    }
+
+    function renderPractice() {
+      const box = document.getElementById('practiceList');
+      if (!box) return;
+      const words = getWords();
+      const ids = getPracticeIds();
+      const items = words.filter(item => ids.includes(item.id));
+
+      if (!items.length) {
+        box.innerHTML = '<div class="empty">練習清單目前是空的。</div>';
+        return;
+      }
+
+      box.innerHTML = items.map(item => wordCard(item, true)).join('');
+    }
+
+    function startQuiz() {
+      const source = document.getElementById('quizSource').value;
+      const count = Math.max(1, Number(document.getElementById('quizCount').value || 1));
+      const allWords = getWords();
+      const practiceIds = getPracticeIds();
+      const sourceWords = source === 'practice'
+        ? allWords.filter(item => practiceIds.includes(item.id))
+        : allWords;
+
+      if (sourceWords.length < 2) {
+        document.getElementById('quizArea').innerHTML = '<div class="empty">測驗至少需要 2 個詞彙，請先新增更多單字。</div>';
+        return;
+      }
+
+      quizQuestions = shuffle([...sourceWords]).slice(0, Math.min(count, sourceWords.length));
+      currentQuizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      answered = false;
+      const item = quizQuestions[currentQuizIndex];
+      const soundMode = document.getElementById('quizSound').value;
+      if (soundMode === 'auto') setTimeout(() => speak(item.word), 300);
+
+      const allWords = getWords().filter(w => w.id !== item.id);
+      const wrongOptions = shuffle(allWords).slice(0, 3).map(w => (w.meanings || [])[0] || '');
+      const correct = (item.meanings || [])[0] || '';
+      const options = shuffle([correct, ...wrongOptions]).filter(Boolean);
+
+      document.getElementById('quizArea').innerHTML = `
+        <div class="quiz-box">
+          <div class="tag">第 ${currentQuizIndex + 1} 題 / 共 ${quizQuestions.length} 題</div>
+          <h3>請選出「${escapeHtml(item.word)}」的中文語意</h3>
+          <button class="btn secondary" onclick="speak('${escapeJs(item.word)}')">播放發音</button>
+          <button class="btn green" onclick="addToPractice('${item.id}')">加入練習清單</button>
+          <div id="optionsBox">
+            ${options.map(opt => `<button class="option" onclick="answerQuiz(this, '${escapeJs(opt)}', '${escapeJs(correct)}')">${escapeHtml(opt)}</button>`).join('')}
+          </div>
+          <div id="answerResult" class="result"></div>
+          <button id="nextBtn" class="btn" style="display:none" onclick="nextQuiz()">下一題</button>
+        </div>
+      `;
+    }
+
+    function answerQuiz(btn, selected, correct) {
+      if (answered) return;
+      answered = true;
+      const buttons = document.querySelectorAll('.option');
+      buttons.forEach(b => {
+        if (b.textContent === correct) b.classList.add('correct');
+      });
+      if (selected === correct) {
+        btn.classList.add('correct');
+        quizScore++;
+        document.getElementById('answerResult').textContent = '答對了！';
+        document.getElementById('answerResult').style.color = 'green';
+      } else {
+        btn.classList.add('wrong');
+        document.getElementById('answerResult').textContent = '答錯了，正確答案是：' + correct;
+        document.getElementById('answerResult').style.color = 'red';
+      }
+      document.getElementById('nextBtn').style.display = 'inline-block';
+    }
+
+    function nextQuiz() {
+      currentQuizIndex++;
+      if (currentQuizIndex >= quizQuestions.length) {
+        document.getElementById('quizArea').innerHTML = `
+          <div class="quiz-box">
+            <h3>測驗完成</h3>
+            <p class="result">你的分數：${quizScore} / ${quizQuestions.length}</p>
+            <button class="btn" onclick="startQuiz()">重新測驗</button>
+          </div>
+        `;
+        return;
+      }
+      renderQuizQuestion();
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>'"]/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[ch]));
+    }
+
+    function escapeJs(text) {
+      return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+    }
+
+    renderWords();
+    renderPractice();
+  </script>
+</body>
+</html>
